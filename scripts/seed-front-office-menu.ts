@@ -1,7 +1,7 @@
 /**
- * Seed script: Front Office app (patient registration and past medical records) + menu, resource, actions,
+ * Seed script: Front Office app (patient registration and past records) + menu, resource, actions,
  * and the permissions of the two organization roles: "front-office-outpatient" (appointments) and
- * "front-office-inpatient" (admissions). Both have patients and medical records. An older single "front-office"
+ * "front-office-inpatient" (admissions). Both have patients and past records. An older single "front-office"
  * role is renamed to the outpatient one, together with the members, invitations and redirect URLs that name it.
  *
  * Single command:
@@ -26,12 +26,12 @@
  *
  * What the front office does:
  *   - registers patients (create and edit; no delete, which stays with administrators)
- *   - uploads a patient's past medical records, stored as FHIR DocumentReference records
+ *   - uploads a patient's past records (documents), stored as FHIR DocumentReference records
  *
  * Menu structure:
  *   FRONT DESK (group)
  *     ├─ Patients
- *     ├─ Medical records
+ *     ├─ Past records
  *     ├─ Appointments (outpatient role; a demo in hms-console for now: only the patient list is live data)
  *     └─ Admissions   (inpatient role; a demo in hms-console for now: only the patient search is live data)
  */
@@ -78,12 +78,21 @@ const ONLY_FOR: Record<string, string> = {
  *   patient, document_reference   register patients and keep their records (no delete)
  *   organization, practitioner    read only: the pickers on the patient form (managing organization,
  *                                 general practitioner)
+ *   appointment                   book walk-ins, list them, mark them arrived, complete, edit and cancel them
+ *   service_request               referrals: the referral an appointment is based on (create, read)
+ *   practitioner_role, healthcare_service, location
+ *                                 read only: the doctors to book with (a role, its service and its place)
  */
 const FHIR_GRANTS: Record<string, string[]> = {
   patient: ["create", "read", "update"],
   document_reference: ["create", "read", "update"],
   organization: ["read"],
   practitioner: ["read"],
+  appointment: ["create", "read", "update"],
+  service_request: ["create", "read"],
+  practitioner_role: ["read"],
+  healthcare_service: ["read"],
+  location: ["read"],
 };
 
 // ------------------------------------------------------------------ //
@@ -117,9 +126,9 @@ const MENU_GROUPS: MenuGroup[] = [
         icon: "users",
       },
       {
-        label: "Medical records",
+        label: "Past records",
         slug: "front-office-medical-records",
-        href: "/front-office/medical-records",
+        href: "/front-office/past-records",
         icon: "file-text",
       },
       {
