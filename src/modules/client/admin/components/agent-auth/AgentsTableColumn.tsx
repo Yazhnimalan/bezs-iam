@@ -1,4 +1,4 @@
-import { ColumnDef } from "@tanstack/react-table";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
 import {
   Bot,
   EllipsisVertical,

@@ -152,11 +152,10 @@ export class ApiKeyService implements IApiKeyService {
       context: { operationId },
     });
     try {
-      await auth.api.deleteAllExpiredApiKeys({
-        body: {
-          ...(payload.configId && { configId: payload.configId }),
-        },
-      });
+      // Removes every expired key; the plugin has no per-config option and
+      // reports a failure in the result instead of throwing.
+      const res = await auth.api.deleteAllExpiredApiKeys();
+      if (!res.success) throw res.error;
 
       logOperation("success", {
         name: "ApiKeyService.deleteExpiredApiKeys",

@@ -47,6 +47,7 @@ import { APIError, type BetterAuthOptions } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { createAuthMiddleware } from "better-auth/api";
+import { parseCookies } from "better-auth/cookies";
 // import { getJwtToken } from "better-auth/plugins/jwt";
 import { oauthProvider } from "@better-auth/oauth-provider";
 import {
@@ -82,10 +83,7 @@ import {
   getExistingEmailSignupTemplate,
 } from "@/modules/shared/email-templates/auth-email.templates";
 import { sendAuthEmail } from "@/modules/server/utils/sendAuthEmail";
-import {
-  getOAuthClientOrigins,
-  validAudiencesRef,
-} from "./oauth-client-origins";
+import { getOAuthClientOrigins } from "./oauth-client-origins";
 import { getUserPermissions } from "../utils/getUserPermissions";
 
 // ── Types for customSession context payload ──────────────────────────────────
@@ -114,7 +112,7 @@ interface OrgSummary {
   logo: string | null;
 }
 
-// Warm the cache at module load so trustedOrigins and validAudiences are ready
+// Warm the cache at module load so trustedOrigins is ready
 // before the first request. Does not block module initialization.
 void getOAuthClientOrigins();
 
@@ -280,10 +278,10 @@ export const authConfig = {
     customRules: {
       "/sign-in/email": { window: 60, max: 5 },
       "/sign-up/email": { window: 60, max: 3 },
-      "/forget-password": { window: 300, max: 3 },
+      "/request-password-reset": { window: 300, max: 3 },
       "/reset-password": { window: 300, max: 5 },
       "/two-factor/verify-otp": { window: 60, max: 5 },
-      "/magic-link/send-magic-link": { window: 60, max: 3 },
+      "/sign-in/magic-link": { window: 60, max: 3 },
       "/oauth2/authorize": { window: 60, max: 20 },
       "/oauth2/token": { window: 60, max: 30 },
       "/agent/register": { window: 300, max: 10 },
@@ -304,8 +302,10 @@ export const authConfig = {
     },
   },
 
-  experimental: {
-    joins: true,
+  advanced: {
+    database: {
+      joins: true,
+    },
   },
 
   databaseHooks: {
@@ -498,11 +498,7 @@ export const authConfig = {
       void sendAuthEmail({
         to: user.email,
         subject: "Verify email",
-        html: getEmailVerificationTemplate(
-          url,
-          user.name,
-          "Betterauth Clean Architecture",
-        ),
+        html: getEmailVerificationTemplate(url, user.name, "DrGodly"),
       });
     },
   },
@@ -544,6 +540,26 @@ export const authConfig = {
   disabledPaths: [],
 
   hooks: {
+    // ── OIDC RP-Initiated Logout: drop dead multi-session cookies ───────────
+    // end-session expires the active session cookie itself, but leaves the
+    // `_multi-` cookie of the ended session. Those count towards multiSession's
+    // maximumSessions, so without this new accounts stop being listed.
+    after: createAuthMiddleware(async (ctx) => {
+      // Also covers /oauth2/end-session/confirm.
+      if (!ctx.path?.startsWith("/oauth2/end-session")) return;
+
+      const { attributes } = ctx.context.authCookies.sessionToken;
+      const cookies = parseCookies(ctx.request?.headers.get("cookie") ?? "");
+
+      for (const [name, value] of cookies) {
+        if (!name.includes("_multi-")) continue;
+        const token = decodeURIComponent(value).split(".")[0];
+        if (token && !(await ctx.context.internalAdapter.findSession(token))) {
+          ctx.setCookie(name, "", { ...attributes, maxAge: 0 });
+        }
+      }
+    }),
+
     before: createAuthMiddleware(async (ctx) => {
       const token = ctx.getCookie(ctx.context.authCookies.sessionToken.name);
 
@@ -650,6 +666,7 @@ export const authConfig = {
             ...ctx,
           };
         },
+        // expirationTime: "7d",
       },
     }),
 
@@ -682,10 +699,6 @@ export const authConfig = {
       consentPage: process.env.CONSENT_PAGE!,
       signup: {
         page: process.env.SIGNUP_PAGE!,
-      },
-
-      silenceWarnings: {
-        oauthAuthServerConfig: true,
       },
 
       scopes: ["openid", "profile", "email", "offline_access"],
@@ -726,10 +739,17 @@ export const authConfig = {
         return { ...ctx, activeOrganizationId: organizationId };
       },
 
-      // Mutable array reference: Better Auth reads opts.validAudiences on
-      // every token/authorize request, so mutating this array in-place
-      // (done by refreshOAuthClientOrigins) makes it effectively dynamic.
-      validAudiences: validAudiencesRef,
+      // Better Auth 1.7 replaced `validAudiences` with protected `resources`.
+      // A client that requests `resource=<BETTER_AUTH_URL>` (and is linked to
+      // it) receives a JWT access token with this value as `aud`; without a
+      // resource the access token is opaque. Prisma requires `allowedScopes`.
+      resources: [
+        {
+          identifier: process.env.BETTER_AUTH_URL!,
+          name: "IAM API",
+          allowedScopes: ["openid", "profile", "email", "offline_access"],
+        },
+      ],
     }),
 
     lastLoginMethod(),

@@ -28,7 +28,7 @@ export async function requireRole(roles: string[]) {
   ]);
 
   if (!session?.user) {
-    redirect({ href: "/auth/sign-in", locale });
+    return redirect({ href: "/auth/sign-in", locale });
   }
 
   const userRole = (session.user as { role?: string | null }).role;

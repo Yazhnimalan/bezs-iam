@@ -1,5 +1,6 @@
 "use client";
 
+import type { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -35,7 +36,7 @@ export const BanUserModal = () => {
   const isModalOpen = isOpen && modalType === "banUser";
   const isUnban = modalData?.isBanned === true;
 
-  const form = useForm<TBanUserFormSchema>({
+  const form = useForm<z.input<typeof BanUserFormSchema>, unknown, TBanUserFormSchema>({
     resolver: zodResolver(BanUserFormSchema),
     defaultValues: { banExpiresInDays: 0 },
   });

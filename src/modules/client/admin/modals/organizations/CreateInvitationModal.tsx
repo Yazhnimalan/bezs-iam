@@ -1,5 +1,6 @@
 "use client";
 
+import type { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +29,7 @@ export const CreateInvitationModal = () => {
 
   const isModalOpen = isOpen && modalType === "createInvitation";
 
-  const form = useForm<TCreateInvitationValidationSchema>({
+  const form = useForm<z.input<typeof CreateInvitationValidationSchema>, unknown, TCreateInvitationValidationSchema>({
     resolver: zodResolver(CreateInvitationValidationSchema),
     defaultValues: { organizationId: modalData?.organizationId ?? "", email: "", role: "member" },
   });

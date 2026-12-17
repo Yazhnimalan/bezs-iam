@@ -3,7 +3,7 @@ import { TDeleteMenuNodeValidationSchema } from "@/modules/entities/schemas/admi
 
 export async function deleteMenuNodeUseCase(
   payload: TDeleteMenuNodeValidationSchema,
-): Promise<{ success: true }> {
+): Promise<{ success: boolean }> {
   const repository = getInjection("IAppsRepository");
   return await repository.deleteMenuNode(payload);
 }

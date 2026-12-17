@@ -49,7 +49,6 @@ export function UserCreateForm({ onSubmit, onCancel }: UserCreateFormProps) {
       />
       <FormSelect control={control} name="role" label="Role">
         <SelectItem value="guest">Guest</SelectItem>
-        <SelectItem value="admin">Admin</SelectItem>
         <SelectItem value="superadmin">Super Admin</SelectItem>
       </FormSelect>
 

@@ -1,4 +1,4 @@
-import { ColumnDef } from "@tanstack/react-table";
+import type { LegacyColumnDef as ColumnDef } from "@tanstack/react-table/legacy";
 import { EllipsisVertical, Pencil, Server, ShieldOff } from "lucide-react";
 import { TanstackTableColumnSorting } from "@/modules/client/shared/components/table/tanstack-table-column-sorting";
 import {

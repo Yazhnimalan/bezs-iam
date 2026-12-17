@@ -1,5 +1,6 @@
 "use client";
 
+import type { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -73,7 +74,7 @@ export const UpdateMemberRoleModal = () => {
     }
   }, [isModalOpen, modalData?.organizationId, modalData?.memberUserId]);
 
-  const form = useForm<TUpdateMemberRoleValidationSchema>({
+  const form = useForm<z.input<typeof UpdateMemberRoleValidationSchema>, unknown, TUpdateMemberRoleValidationSchema>({
     resolver: zodResolver(UpdateMemberRoleValidationSchema),
     values: {
       memberId: modalData?.memberId ?? "",

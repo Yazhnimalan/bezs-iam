@@ -1,13 +1,13 @@
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import type { TSendAuthEmailPayload } from "./types"
 
-let transporter: nodemailer.Transporter | null = null;
+let transporter: Transporter | null = null;
 
 /**
  * Lazily create the SMTP transporter.
  * This avoids creating connections during CLI operations.
  */
-function getTransporter(): nodemailer.Transporter {
+function getTransporter(): Transporter {
   if (transporter) return transporter;
 
   transporter = nodemailer.createTransport({

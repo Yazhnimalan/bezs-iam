@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ShieldCheck, LayoutDashboard, LogOut, Loader2 } from "lucide-react";
+import { LayoutDashboard, LogOut, Loader2 } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
@@ -40,12 +41,15 @@ export function PublicNavbar({ session }: PublicNavbarProps) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  const queryString =
+    typeof window !== "undefined" ? window.location.search : "";
+
   return (
     <header
       ref={headerRef}
       className={cn(
-        "sticky top-0 z-50 w-full bg-background/80 backdrop-blur-sm transition-shadow duration-300",
-        scrolled && "shadow-sm border-b border-border",
+        "sticky top-0 z-50 w-full border-b border-border bg-background/80 shadow-sm backdrop-blur-sm transition-shadow duration-300",
+        scrolled && "shadow-md",
       )}
     >
       <nav className="mx-auto flex h-14 max-w-7xl items-center justify-between px-4 sm:px-6">
@@ -54,10 +58,15 @@ export function PublicNavbar({ session }: PublicNavbarProps) {
           href="/"
           className="flex items-center gap-2 text-sm font-semibold tracking-tight"
         >
-          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-foreground">
-            <ShieldCheck className="h-4 w-4 text-background" />
-          </div>
-          <span>AlphaesAI</span>
+          <Image
+            src="/drgodly-logo.jpeg"
+            alt="DrGodly logo"
+            width={28}
+            height={28}
+            className="h-7 w-7 rounded-lg object-cover"
+            priority
+          />
+          <span>DrGodly</span>
         </Link>
 
         {/* Right side */}
@@ -112,10 +121,10 @@ export function PublicNavbar({ session }: PublicNavbarProps) {
           ) : (
             <div className="flex items-center gap-2">
               <Button variant="ghost" size="sm" asChild>
-                <Link href="/auth/sign-in">Sign In</Link>
+                <Link href={`/auth/sign-in${queryString}`}>Sign In</Link>
               </Button>
               <Button size="sm" asChild>
-                <Link href="/auth/sign-up">Sign Up</Link>
+                <Link href={`/auth/sign-up${queryString}`}>Sign Up</Link>
               </Button>
             </div>
           )}

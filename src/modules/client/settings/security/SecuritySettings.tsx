@@ -134,6 +134,15 @@ export function SecuritySettings({ twoFactorEnabled: initialEnabled }: SecurityS
       return;
     }
 
+    // Better Auth 1.7: the response is discriminated by `method`; only "totp"
+    // carries totpURI + backupCodes (this UI is the authenticator-app flow).
+    if (data.method !== "totp") {
+      toast.error("Failed to enable 2FA", {
+        description: "Authenticator-app setup is not available.",
+      });
+      return;
+    }
+
     setEnableResult(data);
     setEnableStep("qr");
   }

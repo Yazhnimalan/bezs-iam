@@ -43,7 +43,7 @@ function UsersTable({ users, error }: IUsersTableProps) {
       searchField="email"
       filterField="role"
       filterFieldLabel="Role"
-      filterValues={["guest", "admin", "superadmin"]}
+      filterValues={["guest", "superadmin"]}
       fallbackText="No Users Found"
       openModal={() => openModal({ type: "createUser" })}
     />

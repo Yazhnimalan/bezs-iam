@@ -10,21 +10,6 @@ interface OriginsCache {
 let cache: OriginsCache | null = null;
 const TTL_MS = 60_000; // 60 seconds
 
-/**
- * Mutable array used as Better Auth's `validAudiences` for OAuth token validation.
- * Better Auth reads `opts.validAudiences` on every token/authorize request,
- * so mutating this array in-place makes validAudiences effectively dynamic.
- * Initialized with `BETTER_AUTH_URL` as a safe baseline.
- *
- * **Usage in auth config:**
- * ```ts
- * oauthProvider({ validAudiences: validAudiencesRef })
- * ```
- */
-export const validAudiencesRef: string[] = [
-  process.env.BETTER_AUTH_URL!,
-].filter(Boolean);
-
 function extractOrigin(uri: string): string | null {
   try {
     return new URL(uri).origin;
@@ -49,12 +34,6 @@ async function fetchAndApply(): Promise<string[]> {
   ];
 
   cache = { origins, timestamp: Date.now() };
-
-  // Update the mutable array in-place so oauthProvider sees the latest values
-  validAudiencesRef.length = 0;
-  validAudiencesRef.push(
-    ...[process.env.BETTER_AUTH_URL!, ...origins].filter(Boolean),
-  );
 
   return origins;
 }

@@ -1,9 +1,13 @@
-import { FieldValues, UseFormReturn } from "react-hook-form";
+import { FieldValues, Path } from "react-hook-form";
 import { ZSAError } from "zsa";
 
 export interface IHandleZSAError<T extends FieldValues> {
   err: ZSAError;
-  form?: UseFormReturn<T>;
+  /** Structural subset of `UseFormReturn` — works for forms whose input and output types differ. */
+  form?: {
+    getValues: () => object;
+    setError: (name: Path<T>, error: { type: string; message: string }) => void;
+  };
   fallbackMessage?: string;
 }
 

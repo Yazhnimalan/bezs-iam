@@ -1,5 +1,6 @@
 "use client";
 
+import type { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -17,6 +18,7 @@ import { useEffect, useState } from "react";
 import {
   UpdateMenuNodeFormSchema,
   TUpdateMenuNodeFormSchema,
+  TMenuNodeSchema,
 } from "@/modules/entities/schemas/admin/apps/apps.schema";
 import {
   listMenuNodesAction,
@@ -39,7 +41,7 @@ export const CreateMenuNodeModal = () => {
 
   const { execute: fetchNodes, isPending: isFetchingNodes } = useServerAction(listMenuNodesAction, {
     onSuccess({ data }) {
-      setParentNodes(data.map((n) => ({ id: n.id, label: n.label })));
+      setParentNodes(data.map((n: TMenuNodeSchema) => ({ id: n.id, label: n.label })));
     },
   });
 
@@ -57,7 +59,7 @@ export const CreateMenuNodeModal = () => {
     void fetchActions();
   }, [isModalOpen, modalData?.menuNodeAppId]);
 
-  const form = useForm<TUpdateMenuNodeFormSchema>({
+  const form = useForm<z.input<typeof UpdateMenuNodeFormSchema>, unknown, TUpdateMenuNodeFormSchema>({
     resolver: zodResolver(UpdateMenuNodeFormSchema),
     defaultValues: {
       label: "",

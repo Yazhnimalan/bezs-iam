@@ -21,7 +21,6 @@ export function UserSetRoleForm({ onSubmit, onCancel }: UserSetRoleFormProps) {
     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
       <FormSelect control={control} name="role" label="New Role">
         <SelectItem value="guest">Guest</SelectItem>
-        <SelectItem value="admin">Admin</SelectItem>
         <SelectItem value="superadmin">Super Admin</SelectItem>
       </FormSelect>
 

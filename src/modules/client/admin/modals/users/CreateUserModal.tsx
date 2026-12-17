@@ -1,5 +1,6 @@
 "use client";
 
+import type { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -27,7 +28,7 @@ export const CreateUserModal = () => {
 
   const isModalOpen = isOpen && modalType === "createUser";
 
-  const form = useForm<TCreateUserFormSchema>({
+  const form = useForm<z.input<typeof CreateUserFormSchema>, unknown, TCreateUserFormSchema>({
     resolver: zodResolver(CreateUserFormSchema),
     defaultValues: { name: "", email: "", username: "", password: "", role: "guest" },
   });

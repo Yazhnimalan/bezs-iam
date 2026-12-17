@@ -42,8 +42,8 @@ model User {
 
   teammembers TeamMember[]
 
-  userpreferences       UserPreference?
-  context UserContext?
+  userpreferences UserPreference?
+  context         UserContext?
 
   @@unique([email])
   @@map("user")
@@ -112,6 +112,10 @@ model TwoFactor {
   userId      String
   user        User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  verified                Boolean?  @default(true)
+  failedVerificationCount Int?      @default(0)
+  lockedUntil             DateTime?
+
   @@index([secret])
   @@index([userId])
   @@map("twoFactor")
@@ -123,6 +127,9 @@ model Jwks {
   privateKey String
   createdAt  DateTime
   expiresAt  DateTime?
+
+  alg String?
+  crv String?
 
   @@map("jwks")
 }
@@ -138,7 +145,7 @@ model Organization {
   invitations Invitation[]
 
   organizationroles OrganizationRole[]
-  teams Team[]
+  teams             Team[]
 
   @@unique([slug])
   @@map("organization")
@@ -227,8 +234,19 @@ model OauthClient {
   oauthaccesstokens       OauthAccessToken[]
   oauthconsents           OauthConsent[]
 
+  clientDiscoveryId                String?
+  clientCredentialsScopes          String[]              @default([])
+  backchannelLogoutUri             String?
+  backchannelLogoutSessionRequired Boolean?
+  applicationType                  String?
+  jwks                             String?
+  jwksUri                          String?
+  dpopBoundAccessTokens            Boolean?              @default(false)
+  oauthclientresources             OauthClientResource[]
+
   @@unique([clientId])
   @@map("oauthClient")
+  @@index([userId])
 }
 
 model OauthRefreshToken {
@@ -241,19 +259,32 @@ model OauthRefreshToken {
   userId            String
   user              User               @relation(fields: [userId], references: [id], onDelete: Cascade)
   referenceId       String?
-  expiresAt         DateTime?
-  createdAt         DateTime?
+  expiresAt         DateTime
+  createdAt         DateTime
   revoked           DateTime?
   authTime          DateTime?
   scopes            String[]
   oauthaccesstokens OauthAccessToken[]
 
+  authorizationCodeId     String?
+  resources               String[]
+  requestedUserInfoClaims String[]
+  rotatedAt               DateTime?
+  rotationReplayResponse  String?
+  rotationReplayExpiresAt DateTime?
+  confirmation            Json?
+
+  @@unique([token])
   @@map("oauthRefreshToken")
+  @@index([clientId])
+  @@index([sessionId])
+  @@index([userId])
+  @@index([authorizationCodeId])
 }
 
 model OauthAccessToken {
   id                String             @id
-  token             String?
+  token             String
   clientId          String
   oauthclient       OauthClient        @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
   sessionId         String?
@@ -263,12 +294,23 @@ model OauthAccessToken {
   referenceId       String?
   refreshId         String?
   oauthrefreshtoken OauthRefreshToken? @relation(fields: [refreshId], references: [id], onDelete: Cascade)
-  expiresAt         DateTime?
-  createdAt         DateTime?
+  expiresAt         DateTime
+  createdAt         DateTime
   scopes            String[]
+
+  authorizationCodeId     String?
+  resources               String[]
+  requestedUserInfoClaims String[]
+  revoked                 DateTime?
+  confirmation            Json?
 
   @@unique([token])
   @@map("oauthAccessToken")
+  @@index([clientId])
+  @@index([sessionId])
+  @@index([userId])
+  @@index([authorizationCodeId])
+  @@index([refreshId])
 }
 
 model OauthConsent {
@@ -279,10 +321,15 @@ model OauthConsent {
   user        User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
   referenceId String?
   scopes      String[]
-  createdAt   DateTime?
-  updatedAt   DateTime?
+  createdAt   DateTime
+  updatedAt   DateTime
+
+  resources               String[]
+  requestedUserInfoClaims String[]
 
   @@map("oauthConsent")
+  @@index([clientId])
+  @@index([userId])
 }
 
 model Apikey {
@@ -431,6 +478,8 @@ model Team {
   updatedAt      DateTime?    @updatedAt
   teammembers    TeamMember[]
 
+  memberCount Int @default(0)
+
   @@index([organizationId])
   @@map("team")
 }
@@ -443,9 +492,12 @@ model TeamMember {
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   createdAt DateTime?
 
+  membershipKey String?
+
   @@index([teamId])
   @@index([userId])
   @@map("teamMember")
+  @@unique([membershipKey])
 }
 
 ////////////////////////////////////////////////////////////////////////////
@@ -478,8 +530,8 @@ model App {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 
-  menus   AppMenuNode[]
-  resources   AppResource[]
+  menus     AppMenuNode[]
+  resources AppResource[]
 
   @@index([slug])
   @@index([deletedAt])
@@ -518,47 +570,46 @@ model AppMenuNode {
 }
 
 model Resource {
-  id             String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  name String @unique
-  description    String?
+  name        String  @unique
+  description String?
 
   resourceActions ResourceAction[]
-  apps            AppResource[] 
-
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  apps            AppResource[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
 }
 
 model AppResource {
-  id             String   @id @default(cuid())
+  id String @id @default(cuid())
 
   appId String
-  app        App      @relation(fields: [appId], references: [id], onDelete: Cascade)
+  app   App    @relation(fields: [appId], references: [id], onDelete: Cascade)
 
   resourceId String
   resource   Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
 
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  @@unique([appId, resourceId]) // prevent duplicate mapping
+  // prevent duplicate mapping
+  @@unique([appId, resourceId])
   @@index([appId])
   @@index([resourceId])
 }
 
 model ResourceAction {
-  id             String   @id @default(cuid())
+  id String @id @default(cuid())
 
-  resourceId          String
-  resource            Resource      @relation(fields: [resourceId], references: [id], onDelete: Cascade)
-  
-  name           String
-  description    String?
+  resourceId  String
+  resource    Resource @relation(fields: [resourceId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
 
-  key String @unique // patient:create
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  key       String   @unique // patient:create
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   @@unique([resourceId, name])
   @@index([resourceId])
@@ -587,6 +638,7 @@ model UserPreference {
 
 // timeFormat stores a dayjs format string: "hh:mm A" (12h) or "HH:mm" (24h)
 // When scope=COUNTRY, country must be non-null (enforced at application layer)
+
 model PreferenceTemplate {
   id           String          @id @default(uuid())
   scope        PreferenceScope @default(GLOBAL)
@@ -617,7 +669,7 @@ model UserContext {
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   activeOrganizationId String?
-  activeRoleId String?
+  activeRoleId         String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -629,9 +681,9 @@ model UserContext {
 model UserOrgRoleRedirect {
   id String @id @default(uuid())
 
-  userId String
+  userId         String
   organizationId String
-  role String
+  role           String
 
   redirectUrl String
 
@@ -642,4 +694,48 @@ model UserOrgRoleRedirect {
   @@index([userId])
   @@index([organizationId])
   @@map("userOrgRoleRedirect")
+}
+
+model OauthResource {
+  id                            String                @id
+  identifier                    String
+  name                          String
+  accessTokenTtl                Int?
+  refreshTokenTtl               Int?
+  signingAlgorithm              String?
+  signingKeyId                  String?
+  allowedScopes                 String[]
+  customClaims                  Json?
+  dpopBoundAccessTokensRequired Boolean?              @default(false)
+  disabled                      Boolean?              @default(false)
+  createdAt                     DateTime?
+  updatedAt                     DateTime?
+  policyVersion                 Int?                  @default(1)
+  metadata                      Json?
+  oauthclientresources          OauthClientResource[]
+
+  @@unique([identifier])
+  @@map("oauthResource")
+}
+
+model OauthClientResource {
+  id            String        @id
+  clientId      String
+  oauthclient   OauthClient   @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  resourceId    String
+  oauthresource OauthResource @relation(fields: [resourceId], references: [identifier], onDelete: Cascade)
+  metadata      Json?
+  createdAt     DateTime?
+
+  @@unique([clientId, resourceId], map: "oauthClientResource_clientId_resourceId_uidx")
+  @@index([clientId])
+  @@index([resourceId])
+  @@map("oauthClientResource")
+}
+
+model OauthClientAssertion {
+  id        String   @id
+  expiresAt DateTime
+
+  @@map("oauthClientAssertion")
 }

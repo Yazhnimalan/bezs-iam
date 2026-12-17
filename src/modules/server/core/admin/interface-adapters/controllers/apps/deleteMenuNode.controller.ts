@@ -2,7 +2,7 @@ import { DeleteMenuNodeValidationSchema } from "@/modules/entities/schemas/admin
 import { InputParseError } from "@/modules/server/shared/errors/schemaParseError";
 import { deleteMenuNodeUseCase } from "../../../application/usecases/apps/deleteMenuNode.usecase";
 
-function presenter(data: { success: true }): { success: true } {
+function presenter(data: { success: boolean }): { success: boolean } {
   return data;
 }
 

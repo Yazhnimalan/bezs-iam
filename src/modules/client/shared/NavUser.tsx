@@ -111,7 +111,7 @@ export function NavUser({ isSidebar = false }: { isSidebar?: boolean }) {
             // onClick={() => router.push("/bezs/settings")}
           >
             <Link
-              href="/bezs/dashboard/settings/account"
+              href="/settings/security"
               className="flex items-center gap-2 cursor-pointer w-full"
             >
               <Settings2 className="!h-[1.2rem] !w-[1.2rem] dark:text-white block" />

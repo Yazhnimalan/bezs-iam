@@ -37,7 +37,7 @@ export const OAuthClientBaseSchema = z.object({
   software_version: z.string().optional(),
   software_statement: z.string().optional(),
 
-  metadata: z.record(z.any()).optional(),
+  metadata: z.record(z.string(), z.any()).optional(),
 
   skip_consent: z.boolean().optional(),
   enable_end_session: z.boolean().optional(),

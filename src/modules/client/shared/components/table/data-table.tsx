@@ -27,17 +27,20 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  ColumnDef,
-  ColumnFiltersState,
   flexRender,
+  type ColumnFiltersState,
+  type RowData,
+  type SortingState,
+} from "@tanstack/react-table";
+import {
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
-  SortingState,
-  useReactTable,
-  Row,
-} from "@tanstack/react-table";
+  useLegacyTable,
+  type LegacyColumnDef as ColumnDef,
+  type LegacyRow as Row,
+} from "@tanstack/react-table/legacy";
 
 import { cn } from "@/lib/utils";
 
@@ -99,14 +102,14 @@ import {
    Types
 ========================= */
 
-interface DataTableProps<TData, TValue> {
-  columns: ColumnDef<TData, TValue>[];
+interface DataTableProps<TData extends RowData> {
+  columns: ColumnDef<TData>[];
   data: TData[];
 }
 
 type ViewMode = "table" | "card";
 
-type DataTableAdditionalType<TData> = {
+type DataTableAdditionalType<TData extends RowData> = {
   label?: string;
   dataSize?: string | number;
   addLabelName?: string;
@@ -136,7 +139,7 @@ type DataTableAdditionalType<TData> = {
    Component
 ========================= */
 
-export function DataTable<TData, TValue>({
+export function DataTable<TData extends RowData>({
   columns,
   data,
   label,
@@ -161,7 +164,7 @@ export function DataTable<TData, TValue>({
   onViewChange,
   cardRender,
   cardColsClassName = "grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5",
-}: DataTableProps<TData, TValue> & DataTableAdditionalType<TData>) {
+}: DataTableProps<TData> & DataTableAdditionalType<TData>) {
   const [pageSize, setPageSize] = useState<number>(5);
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
@@ -171,12 +174,12 @@ export function DataTable<TData, TValue>({
   const setView = (v: ViewMode) =>
     onViewChange ? onViewChange(v) : setInternalView(v);
 
-  const table = useReactTable({
+  const table = useLegacyTable({
     data,
     columns,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageSize } },
+    initialState: { pagination: { pageIndex: 0, pageSize } },
     getSortedRowModel: getSortedRowModel(),
     onSortingChange: setSorting,
     getFilteredRowModel: getFilteredRowModel(),

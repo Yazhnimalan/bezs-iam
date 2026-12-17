@@ -47,7 +47,10 @@ function Signin() {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [lastMethod, setLastMethod] = useState<string | null>(null);
   const [captchaToken, setCaptchaToken] = useState<string | undefined>();
-  const handleCaptchaToken = useCallback((token: string) => setCaptchaToken(token), []);
+  const handleCaptchaToken = useCallback(
+    (token: string) => setCaptchaToken(token),
+    [],
+  );
   const handleCaptchaExpire = useCallback(() => setCaptchaToken(undefined), []);
 
   useEffect(() => {
@@ -118,15 +121,15 @@ function Signin() {
     return "/auth/forget-password";
   })();
 
-  const magicLinkHref = (() => {
-    if (typeof window === "undefined") return "/auth/magic-link";
-    const sp = new URLSearchParams(window.location.search);
-    if (sp.has("client_id") && sp.has("redirect_uri")) {
-      const oauthUrl = `/api/auth/oauth2/authorize?${sp.toString()}`;
-      return `/auth/magic-link?redirect=${encodeURIComponent(oauthUrl)}`;
-    }
-    return "/auth/magic-link";
-  })();
+  // const magicLinkHref = (() => {
+  //   if (typeof window === "undefined") return "/auth/magic-link";
+  //   const sp = new URLSearchParams(window.location.search);
+  //   if (sp.has("client_id") && sp.has("redirect_uri")) {
+  //     const oauthUrl = `/api/auth/oauth2/authorize?${sp.toString()}`;
+  //     return `/auth/magic-link?redirect=${encodeURIComponent(oauthUrl)}`;
+  //   }
+  //   return "/auth/magic-link";
+  // })();
 
   return (
     <Card className="max-w-sm w-full mx-auto">
@@ -139,7 +142,7 @@ function Signin() {
       <CardContent>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleSignin)}>
-            <FieldGroup>
+            <FieldGroup className="">
               {/* email */}
               <Controller
                 control={form.control}
@@ -201,7 +204,10 @@ function Signin() {
                 )}
               />
 
-              <Turnstile onToken={handleCaptchaToken} onExpire={handleCaptchaExpire} />
+              <Turnstile
+                onToken={handleCaptchaToken}
+                onExpire={handleCaptchaExpire}
+              />
 
               <div className="grid gap-4">
                 <div className="space-y-2.5">
@@ -249,7 +255,7 @@ function Signin() {
                     </Button>
                   </div>
                 </div>
-                <div className="relative">
+                {/* <div className="relative">
                   {lastMethod === "magic-link" && <LastUsedBadge />}
                   <Link
                     href={magicLinkHref}
@@ -260,7 +266,7 @@ function Signin() {
                   >
                     <Mail /> Sign in with Magic Link
                   </Link>
-                </div>
+                </div> */}
               </div>
 
               <AuthSeparator />
@@ -280,9 +286,9 @@ function Signin() {
                     isLastUsed={lastMethod === "github"}
                   />
                 </div>
-                <Button variant="secondary">
+                {/* <Button variant="secondary">
                   <Key /> Sign in with Passkey
-                </Button>
+                </Button> */}
               </div>
             </FieldGroup>
           </form>

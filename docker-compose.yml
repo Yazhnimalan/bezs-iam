@@ -1,7 +1,12 @@
-version: "3.9"
-
-# Local development database only.
+# Local development services only: PostgreSQL and Redis. The app itself runs on
+# the host with `pnpm dev`.
 # For the production stack (app + postgres), see docker-compose.prod.yml.
+#
+#   docker compose up -d
+#   docker compose down        # data is kept
+#   docker compose down -v     # DELETES the data
+#
+# Ports are bound to 127.0.0.1 so only this machine can reach them.
 
 services:
   iam-postgres-dev:
@@ -12,10 +17,31 @@ services:
       POSTGRES_PASSWORD: iam_password
       POSTGRES_DB: iam_db
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5480:5432"
     volumes:
       - iam_pg_dev_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U iam_user -d iam_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  iam-redis-dev:
+    image: redis:7-alpine
+    container_name: iam-redis-dev
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6385:6379"
+    volumes:
+      - iam_redis_dev_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
     restart: unless-stopped
 
 volumes:
   iam_pg_dev_data:
+  iam_redis_dev_data:

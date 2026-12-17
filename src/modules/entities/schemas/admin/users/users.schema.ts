@@ -59,7 +59,7 @@ export const CreateUserFormSchema = z.object({
     .optional()
     .or(z.literal("")),
   password: z.string().min(8, "Password must be at least 8 characters"),
-  role: z.enum(["guest", "admin", "superadmin"]).default("guest"),
+  role: z.enum(["guest", "superadmin"]).default("guest"),
 });
 
 export const CreateUserValidationSchema = CreateUserFormSchema;
@@ -78,12 +78,12 @@ export type TCreateUserActionSchema = z.infer<typeof CreateUserActionSchema>;
 // ---------------------------------------------------------- //
 
 export const SetUserRoleFormSchema = z.object({
-  role: z.enum(["guest", "admin", "superadmin"]),
+  role: z.enum(["guest", "superadmin"]),
 });
 
 export const SetUserRoleValidationSchema = z.object({
   userId: z.string(),
-  role: z.enum(["guest", "admin", "superadmin"]),
+  role: z.enum(["guest", "superadmin"]),
 });
 
 export const SetUserRoleActionSchema = z.object({

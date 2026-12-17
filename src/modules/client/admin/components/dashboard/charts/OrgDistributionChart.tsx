@@ -71,8 +71,12 @@ export function OrgDistributionChart({ data }: OrgDistributionChartProps) {
               ))}
             </Pie>
             <ChartLegend
-              content={<ChartLegendContent nameKey="name" />}
-              className="flex-wrap gap-y-1 text-[11px]"
+              content={
+                <ChartLegendContent
+                  nameKey="name"
+                  className="flex-wrap gap-y-1 text-[11px]"
+                />
+              }
             />
           </PieChart>
         </ChartContainer>

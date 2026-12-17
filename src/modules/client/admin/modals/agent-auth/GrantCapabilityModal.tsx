@@ -1,5 +1,6 @@
 "use client";
 
+import type { z } from "zod";
 import {
   Dialog,
   DialogContent,
@@ -28,7 +29,7 @@ export const GrantCapabilityModal = () => {
 
   const isModalOpen = isOpen && modalType === "grantAgentCapability";
 
-  const form = useForm<TGrantCapabilityFormSchema>({
+  const form = useForm<z.input<typeof GrantCapabilityFormSchema>, unknown, TGrantCapabilityFormSchema>({
     resolver: zodResolver(GrantCapabilityFormSchema),
     defaultValues: {
       agent_id: "",

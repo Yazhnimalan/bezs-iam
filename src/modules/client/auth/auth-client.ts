@@ -7,6 +7,7 @@ import {
   lastLoginMethodClient,
   magicLinkClient,
   customSessionClient,
+  usernameClient,
 } from "better-auth/client/plugins";
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
 import { agentAuthClient } from "@better-auth/agent-auth/client";
@@ -26,6 +27,7 @@ export const authClient = createAuthClient({
     oauthProviderClient(),
     agentAuthClient(),
     lastLoginMethodClient(),
+    usernameClient(),
     customSessionClient<typeof auth>(),
   ],
 });
